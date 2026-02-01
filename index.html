@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Valentine?</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #fde2e4, #f9c5d1);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .card {
+      background: white;
+      width: 1100px;
+      max-width: 95vw;
+      padding: 90px 80px;
+      border-radius: 48px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.25);
+      text-align: center;
+    }
+
+    .question {
+      font-size: 42px;
+      margin-bottom: 65px;
+    }
+
+    .button-area {
+      position: relative;
+      height: 160px;          /* 👈 fixed playground */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 50px;
+    }
+
+    button {
+      padding: 12px 30px;     /* 👈 SMALLER INITIAL SIZE */
+      font-size: 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .yes {
+      background: #ff4d6d;
+      color: white;
+      z-index: 2;
+    }
+
+    .no {
+      background: #e5e5e5;
+      color: #111;
+      z-index: 1;
+    }
+
+    #msg {
+      margin-top: 50px;
+      font-size: 18px;
+      color: #666;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <div class="question">
+      DJ will you be my valentine? 💘
+    </div>
+
+    <div class="button-area" id="area">
+      <button class="yes" id="yesBtn">Yes</button>
+      <button class="no" id="noBtn">No</button>
+    </div>
+
+  <script>
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const area = document.getElementById("area");
+
+    let yesScale = 1;
+    const maxScale = 1.6;
+    const growStep = 0.07;
+    let escaped = false;
+
+    function overlapsYes(x, y) {
+      const yesRect = yesBtn.getBoundingClientRect();
+      const areaRect = area.getBoundingClientRect();
+
+      const noW = noBtn.offsetWidth;
+      const noH = noBtn.offsetHeight;
+
+      const yesX = yesRect.left - areaRect.left;
+      const yesY = yesRect.top - areaRect.top;
+      const yesW = yesRect.width;
+      const yesH = yesRect.height;
+
+      const buffer = 35; // 👈 smaller buttons = smaller buffer
+
+      return !(
+        x + noW < yesX - buffer ||
+        x > yesX + yesW + buffer ||
+        y + noH < yesY - buffer ||
+        y > yesY + yesH + buffer
+      );
+    }
+
+    function moveNo() {
+      if (!escaped) {
+        const rect = noBtn.getBoundingClientRect();
+        const areaRect = area.getBoundingClientRect();
+
+        noBtn.style.position = "absolute";
+        noBtn.style.left = rect.left - areaRect.left + "px";
+        noBtn.style.top = rect.top - areaRect.top + "px";
+
+        escaped = true;
+      }
+
+      const maxX = area.clientWidth - noBtn.offsetWidth;
+      const maxY = area.clientHeight - noBtn.offsetHeight;
+
+      let x, y, tries = 0;
+
+      do {
+        x = Math.random() * maxX;
+        y = Math.random() * maxY;
+        tries++;
+      } while (overlapsYes(x, y) && tries < 60);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+
+      if (yesScale < maxScale) {
+        yesScale += growStep;
+        yesBtn.style.transform = `scale(${yesScale})`;
+      }
+    }
+
+    noBtn.addEventListener("mouseover", moveNo);
+    noBtn.addEventListener("touchstart", moveNo);
+
+    yesBtn.addEventListener("click", () => {
+      document.body.innerHTML = `
+        <div style="
+          height:100vh;
+          display:flex;
+          align-items:center;
+          justify-content:center;
+          background: linear-gradient(135deg, #ffccd5, #ffb3c1);
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+          text-align:center;
+        ">
+          <div>
+            <h1 style="font-size:50px;">YAY!!! 💖🎉</h1>
+            <p style="font-size:25px;">Best decision ever 😌</p>
+          </div>
+        </div>
+      `;
+    });
+  </script>
+
+</body>
+</html>
